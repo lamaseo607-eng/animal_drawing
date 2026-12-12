@@ -36,5 +36,5 @@
 
 - 3D: [three.js](https://threejs.org/) 0.180
 - 친구 연결: [PeerJS](https://peerjs.com/) 1.5.5 (WebRTC, 방장 브라우저가 중계)
-- 제목 서체: 메이플스토리 서체 (넥슨 서체의 지적 재산권을 포함한 모든 권리는 (주)넥슨코리아에 있습니다. 무료 배포 서체이며 [@kfonts/nexon-maplestory-otf](https://www.npmjs.com/package/@kfonts/nexon-maplestory-otf)로 불러와요.)
+- 서체: [Jua(주아체)](https://fonts.google.com/specimen/Jua) (SIL Open Font License)
 - 파일 하나(`index.html`)로 된 정적 웹페이지라 서버가 필요 없어요.
