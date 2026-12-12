@@ -52,6 +52,29 @@ button{cursor:pointer;border:0;background:none}
 #top claude-people,#top claude-share{--claude-background:var(--cream);--claude-color:var(--ink);--claude-font-family:Jua,sans-serif}
 #banner{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);z-index:19;background:rgba(255,255,255,.94);border-radius:18px;padding:7px 16px;box-shadow:0 5px 0 rgba(150,110,60,.16);text-align:center;width:max-content;max-width:min(92vw,520px);font-size:15px;line-height:1.3;pointer-events:none}
 #banner small{display:block;color:var(--ink2);font-size:12.5px}
+#top .ic{position:relative}
+#chatBadge{position:absolute;right:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#ff6b6b;border:2px solid #fff}
+#chat{position:fixed;z-index:22;top:calc(env(safe-area-inset-top) + 64px);right:max(10px,env(safe-area-inset-right));width:min(94vw,380px);padding:12px;display:flex;flex-direction:column;gap:8px}
+#chatHead{display:flex;align-items:center;justify-content:space-between}
+#chatHead b{font-weight:400;font-size:17px}
+#chatHead button{min-height:36px;padding:4px 12px;border-radius:999px;background:var(--cream2);font-size:14px}
+#chatLog{max-height:min(32vh,260px);min-height:90px;overflow-y:auto;background:#fff;border-radius:16px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;touch-action:pan-y;user-select:text;-webkit-user-select:text}
+#chatLog .m{font-size:14.5px;line-height:1.35;overflow-wrap:anywhere}
+#chatLog .m b{font-weight:400;margin-right:6px}
+#chatLog .m b i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:1px}
+#chatLog .m.me b{color:var(--mint2)}
+#chatLog .m.sys{color:var(--ink2);font-size:13px;text-align:center}
+#chatLog .m .emo{font-size:22px;vertical-align:-3px}
+#chatLog .empty{color:var(--ink2);font-size:13px;margin:auto;text-align:center}
+#emoRow,#emoQuick{display:flex;gap:4px;justify-content:space-between}
+#emoRow button,#emoQuick button{flex:1;min-width:0;height:42px;border-radius:14px;background:#fff;border:2px solid var(--line);font-size:22px;line-height:1;padding:0}
+#emoRow button:active,#emoQuick button:active{transform:scale(.9)}
+#chatForm{display:flex;gap:6px}
+#chatIn{flex:1;min-height:44px;border-radius:14px;border:2px solid var(--line);padding:6px 12px;font-size:16px;background:#fff;user-select:text;-webkit-user-select:text}
+#chatForm .btn{padding:8px 14px;font-size:15px}
+#emoQuick{position:fixed;z-index:14;right:max(14px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom) + 84px);flex-direction:column;gap:6px;background:rgba(255,250,240,.75);padding:6px;border-radius:18px}
+#emoQuick button{width:44px;flex:none}
+@media (max-height:700px){#emoQuick button{width:38px;height:38px;font-size:19px}}
 #coins{display:flex;align-items:center;gap:6px;background:var(--cream);border-radius:999px;padding:6px 12px 6px 6px;box-shadow:0 4px 0 rgba(150,110,60,.2);font-size:16px}
 #coins i,#coinFly i{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6c2 0 18%,#ffd84a 19% 62%,#e0a523 63%);box-shadow:inset 0 0 0 2px #c98a14;display:inline-block}
 #coins.pulse{animation:cp .5s 3}@keyframes cp{50%{transform:scale(1.18)}}
@@ -69,9 +92,17 @@ button{cursor:pointer;border:0;background:none}
   <div id="phase">로비</div>
   <div id="coins" aria-label="내 코인"><i></i><b id="coinN">0</b></div>
   <div id="timer" class="hide">0</div>
+  <button class="ic" id="chatBtn" aria-label="채팅 열기">채팅<i id="chatBadge" class="hide"></i></button>
   <button class="ic" id="sndBtn" aria-label="소리 켜기/끄기">소리</button>
 </div>
 <div id="banner" class="hide"></div>
+<div id="chat" class="card hide" role="dialog" aria-label="채팅">
+  <div id="chatHead"><b>광장 채팅</b><button id="chatClose" aria-label="채팅 닫기">닫기</button></div>
+  <div id="chatLog" aria-live="polite"></div>
+  <div id="emoRow"></div>
+  <form id="chatForm" autocomplete="off"><input id="chatIn" maxlength="60" placeholder="메시지를 입력하세요" aria-label="채팅 메시지" enterkeyhint="send"><button class="btn mint" type="submit">보내기</button></form>
+</div>
+<div id="emoQuick" class="hide"></div>
 <div id="winPop" class="hide" role="status"><div class="cup"></div><b id="winT"></b><span id="winS"></span></div>
 <div id="coinFly" class="hide"></div>
 
@@ -761,10 +792,10 @@ function nameSprite(text,color){const c=pillCanvas(text,384,96,'#fffaf0','#5b412
 const avatars=new Map();// key -> {obj,cfgKey,name,pos,target,ry,tr,moving,phase,tag}
 function ensureAvatar(key,cfg,name){let a=avatars.get(key);const ck=cfg.join(',');if(a&&a.cfgKey===ck&&a.name===name)return a;
  const pos=a?a.pos.clone():new THREE.Vector3((Math.random()-.5)*4,0,2.5+Math.random()*2);const ry=a?a.ry:0;
- if(a){scene.remove(a.obj);scene.remove(a.tag)}
+ if(a){scene.remove(a.obj);scene.remove(a.tag);if(a.bubble)scene.remove(a.bubble)}
  const obj=makeAnimal(cfg);obj.position.copy(pos);scene.add(obj);const tag=nameSprite(name,playerColor(cfg));scene.add(tag);
  a={obj,cfgKey:ck,name,pos,target:pos.clone(),ry,tr:ry,moving:0,phase:Math.random()*6,tag,seen:performance.now(),hop:0};avatars.set(key,a);return a}
-function dropAvatar(key){const a=avatars.get(key);if(!a)return;scene.remove(a.obj);scene.remove(a.tag);avatars.delete(key)}
+function dropAvatar(key){const a=avatars.get(key);if(!a)return;scene.remove(a.obj);scene.remove(a.tag);if(a.bubble)scene.remove(a.bubble);avatars.delete(key)}
 
 // ===================== networking =====================
 const myCfg=store('dc.cfg')||randCfg();while(myCfg.length<7)myCfg.push(0);for(let i=0;i<7;i++)if(!isOwned(i,myCfg[i]))myCfg[i]=0;let myName=store('dc.name')||(NAMES[Math.random()*NAMES.length|0]+(Math.random()*90+10|0));
@@ -783,7 +814,7 @@ function subKey(){return S&&S.gid?`${S.gid}_${S.round}`:null}
 async function submitSub(key,peer,data){(subs[key]||(subs[key]={}))[peer]=data;onSubs(key);if(Net.mode==='local')return;if(Net.mode==='p2p'){if(P2P.hub)bcast({t:'sub',key,peer,data});else p2pSend({t:'sub',key,peer,data});return}const [gid,r]=key.split('_');try{await Net.db.doc(`g/${safeSeg(gid)}/r${r}/${safeSeg(peer)}`).set({p:peer,...data})}catch(e){const c=e&&e.code;if(c==='invalid_argument'||c==='not_granted'||c==='revoked'){toast('그림을 낼 권한이 없어요. 공유한 사람에게 참여 권한을 받아 주세요.',4200);return}if(c==='quota_exceeded'){toast('저장 공간이 가득 찼어요.');return}toast('그림을 보내지 못했어요. 잠시 뒤 다시 보낼게요.');setTimeout(()=>submitSub(key,peer,data),2500)}}
 function watchSubs(key){if(!key||subListeners[key]||Net.mode!=='cloud')return;const [gid,r]=key.split('_');subListeners[key]=Net.db.collection(`g/${safeSeg(gid)}/r${r}`).onSnapshot(qs=>{const m=subs[key]||(subs[key]={});for(const d of qs.docs){const v=d.data();if(v&&isImg(v.img)&&typeof v.p==='string')m[v.p]={img:v.img,n:String(v.n||'').slice(0,12)}}onSubs(key)},()=>{delete subListeners[key]})}
 let presT=0,lastPres='';
-function myPresence(force){const a=avatars.get('me');const st=S&&S.phase!=='lobby'&&isPlayer()?'game':'lobby';const p={n:myName,v:myCfg,x:a?+a.pos.x.toFixed(2):0,z:a?+a.pos.z.toFixed(2):0,r:a?+a.ry.toFixed(2):0,m:a&&a.moving>.2?1:0,st,t:Net.joinT,h:a&&a.hop>0?1:0};const js=JSON.stringify(p);if(!force&&js===lastPres)return;lastPres=js;if(Net.mode==='p2p'){if(P2P.hub){P2P.pres.set(Net.me,p);P2P.dirty=true}else p2pSend({t:'pres',p})}else if(Net.room)Net.room.presence(p).catch(()=>{});}
+function myPresence(force){const a=avatars.get('me');const st=S&&S.phase!=='lobby'&&isPlayer()?'game':'lobby';const p={cm:chatOut,em:emoOut,n:myName,v:myCfg,x:a?+a.pos.x.toFixed(2):0,z:a?+a.pos.z.toFixed(2):0,r:a?+a.ry.toFixed(2):0,m:a&&a.moving>.2?1:0,st,t:Net.joinT,h:a&&a.hop>0?1:0};const js=JSON.stringify(p);if(!force&&js===lastPres)return;lastPres=js;if(Net.mode==='p2p'){if(P2P.hub){P2P.pres.set(Net.me,p);P2P.dirty=true}else p2pSend({t:'pres',p})}else if(Net.room)Net.room.presence(p).catch(()=>{});}
 function localPeers(){Net.peers=[{peer:'me',isMe:true,sameTab:true,kind:'viewer',presence:{n:myName,v:myCfg,st:'lobby',t:Net.joinT}}]}
 localPeers();
 async function connectCloud(){if(!window.claude||typeof window.claude.use!=='function')return;
@@ -835,6 +866,7 @@ function renderPhaseChrome(){const p=S?S.phase:'lobby';const L={lobby:'광장 �
  $('#phase').textContent=(S&&S.round&&p!=='lobby'?`${S.round}/${S.topics.length} · `:'')+(L[p]||'');
  const roam=p==='lobby'||p==='gallery'||p==='judging'||p==='results'||p==='final'||((p==='draw'||p==='show')&&(!isPlayer()||submittedKey===subKey()));
  $('#joy').classList.toggle('hide',!roam||dressing);
+ const ca=chatAllowed()&&!dressing;$('#chatBtn').classList.toggle('hide',!ca);if(!ca&&chatOpen)setChat(false);$('#emoQuick').classList.toggle('hide',!ca||!roam||chatOpen||(S&&S.phase==='lobby'&&!$('#lobby').classList.contains('hide'))||!$('#results').classList.contains('hide'));
  const b=$('#banner');let msg='',sm='';
  if(p==='prep'){msg='부엉이 박사가 원본 그림을 그리는 중';sm='직접 입력한 주제는 AI가 그려요'}
  else if(p==='draw'&&!isPlayer()){msg='친구들이 그림을 그리고 있어요';sm='관전 중 — 다음 판에 함께해요'}
@@ -846,8 +878,8 @@ function countSubs(){const m=subs[subKey()]||{};return S.players?S.players.filte
 
 // ===================== lobby UI =====================
 let lobbyMin=false;
-$('#lobbyMin').onclick=()=>{lobbyMin=true;$('#lobby').classList.add('hide');$('#lobbyOpen').classList.remove('hide')};
-$('#lobbyOpen').onclick=()=>{lobbyMin=false;$('#lobby').classList.remove('hide');$('#lobbyOpen').classList.add('hide')};
+$('#lobbyMin').onclick=()=>{lobbyMin=true;$('#lobby').classList.add('hide');$('#lobbyOpen').classList.remove('hide');renderPhaseChrome()};
+$('#lobbyOpen').onclick=()=>{if(chatOpen)setChat(false);lobbyMin=false;$('#lobby').classList.remove('hide');$('#lobbyOpen').classList.add('hide');renderPhaseChrome()};
 $('#nameIn').addEventListener('input',e=>{myName=e.target.value.trim().slice(0,10)||'꼬마화가';store('dc.name',myName);myPresence()});
 function cfgEdit(f){const s=structuredClone(S||lobbyState());if(s.phase!=='lobby')return;f(s.cfg);clearTimeout(cfgEdit.t);S=s;renderLobby();cfgEdit.t=setTimeout(()=>setState(s),350)}
 function renderLobby(){if(!S)return;const cfg=S.cfg||DEF_CFG;
@@ -981,6 +1013,28 @@ async function openViewer(e){const p=S.players.find(x=>x.p===e.peer);if(!p)retur
 $('#vClose').onclick=()=>$('#viewer').classList.add('hide');
 $('#viewer').addEventListener('click',e=>{if(e.target.id==='viewer')$('#viewer').classList.add('hide')});
 
+// ===================== chat & emotes =====================
+const EMOS=['👋','😆','😍','😮','😢','👍','🎉','❤️'];
+let chatOut=[],emoOut=null,chatOpen=false,unread=0,lastSend=0,lastEmo=0;const chatSeen=new Set(),emoSeen=new Map(),peerFirst=new Map();
+function chatAllowed(){if(!S)return true;if(S.phase==='lobby'||S.phase==='gallery'||S.phase==='judging'||S.phase==='results'||S.phase==='final')return true;return !isPlayer()||submittedKey===subKey()}
+function chatLine(name,color,text,me,isEmo){const log=$('#chatLog');const em=log.querySelector('.empty');if(em)em.remove();const d=document.createElement('div');d.className='m'+(me?' me':'');const b=document.createElement('b');const dot=document.createElement('i');dot.style.background=color;b.append(dot,name);d.append(b);if(isEmo){const e=document.createElement('span');e.className='emo';e.textContent=text;d.append(e)}else d.append(text);log.append(d);while(log.children.length>60)log.firstChild.remove();log.scrollTop=log.scrollHeight;if(!chatOpen&&!me){unread++;$('#chatBadge').classList.remove('hide')}}
+function bubbleCanvas(text,emo){const c=document.createElement('canvas');const x=c.getContext('2d');if(emo){c.width=c.height=200;x.fillStyle='#fff';x.beginPath();x.arc(100,92,82,0,7);x.fill();x.beginPath();x.moveTo(84,166);x.lineTo(100,198);x.lineTo(116,166);x.fill();x.font='110px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(text,100,98);return c}
+ x.font='46px Jua, sans-serif';const lines=[];let cur='';for(const ch of String(text)){if(x.measureText(cur+ch).width>440){lines.push(cur);cur=ch;if(lines.length===2)break}else cur+=ch}if(lines.length<2&&cur)lines.push(cur);else if(lines.length===2&&cur)lines[1]=lines[1].slice(0,-1)+'…';
+ const w=Math.max(160,Math.min(500,Math.max(...lines.map(l=>x.measureText(l).width))+60)),h=lines.length*56+40;c.width=512;c.height=h+30;const x2=c.getContext('2d');const L=(512-w)/2;x2.fillStyle='#fff';x2.strokeStyle='#e2cda3';x2.lineWidth=5;x2.beginPath();x2.roundRect(L,4,w,h,30);x2.fill();x2.stroke();x2.beginPath();x2.moveTo(236,h+2);x2.lineTo(256,h+26);x2.lineTo(276,h+2);x2.closePath();x2.fill();x2.beginPath();x2.moveTo(236,h+4);x2.lineTo(256,h+26);x2.lineTo(276,h+4);x2.stroke();
+ x2.fillStyle='#5b4128';x2.font='46px Jua, sans-serif';x2.textAlign='center';x2.textBaseline='middle';lines.forEach((l,i)=>x2.fillText(l,256,4+20+28+i*56));return c}
+function showBubble(key,text,emo){const a=avatars.get(key);if(!a)return;if(a.bubble){scene.remove(a.bubble);a.bubble.material.map.dispose();a.bubble.material.dispose()}const c=bubbleCanvas(text,emo);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:texFrom(c),depthWrite:false,transparent:true}));const sc=emo?.85:2.3;sp.scale.set(sc,sc*c.height/c.width,1);sp.renderOrder=6;scene.add(sp);a.bubble=sp;a.bubbleEmo=emo;a.bubbleT=performance.now();a.bubbleUntil=performance.now()+(emo?2600:5200);if(emo){a.emoK=text;a.emoUntil=performance.now()+1800}}
+function sendChat(text){text=String(text||'').replace(/\s+/g,' ').trim().slice(0,60);if(!text)return;const now=Date.now();if(now-lastSend<700){toast('조금 천천히 보내 주세요');return}lastSend=now;const id=rid();chatOut=[...chatOut,{i:id,x:text,t:now}].slice(-3);chatSeen.add('me:'+id);chatLine(myName,playerColor(myCfg),text,true,false);showBubble('me',text,false);SFX.pop();myPresence(true)}
+function sendEmo(k){const now=Date.now();if(now-lastEmo<600)return;lastEmo=now;const id=rid();emoOut={i:id,k};emoSeen.set('me',id);showBubble('me',EMOS[k],true);chatLine(myName,playerColor(myCfg),EMOS[k],true,true);SFX.pop();myPresence(true)}
+function socialFrom(p){const pr=p.presence;if(!pr)return;const key=p.peer;const name=String(pr.n||'친구').slice(0,10);const color=CLOTH[(Array.isArray(pr.v)?pr.v[2]:0)|0]||CLOTH[0];const first=!peerFirst.has(key);if(first)peerFirst.set(key,Date.now());
+ if(Array.isArray(pr.cm))for(const c of pr.cm.slice(-3)){if(!c||typeof c.i!=='string'||typeof c.x!=='string')continue;const sk=key+':'+c.i;if(chatSeen.has(sk))continue;chatSeen.add(sk);if(first&&Date.now()-(+c.t||0)>20000)continue;const tx=c.x.replace(/\s+/g,' ').slice(0,60);chatLine(name,color,tx,false,false);showBubble(key,tx,false);if(!chatOpen)SFX.tick()}
+ if(pr.em&&typeof pr.em.i==='string'&&emoSeen.get(key)!==pr.em.i){const firstEm=!emoSeen.has(key);emoSeen.set(key,pr.em.i);const k=pr.em.k|0;if(!(first&&firstEm)&&EMOS[k]){showBubble(key,EMOS[k],true);chatLine(name,color,EMOS[k],false,true)}}}
+function setChat(open){chatOpen=open;$('#chat').classList.toggle('hide',!open);if(open){unread=0;$('#chatBadge').classList.add('hide');if(!$('#chatLog').children.length){const e=document.createElement('div');e.className='empty';e.textContent='아직 대화가 없어요. 먼저 인사해 보세요!';$('#chatLog').append(e)}if(S&&S.phase==='lobby'&&!$('#lobby').classList.contains('hide')){chatHidLobby=true;$('#lobby').classList.add('hide');$('#lobbyOpen').classList.remove('hide')}setTimeout(()=>$('#chatLog').scrollTop=1e9,0)}else{$('#chatIn').blur();if(chatHidLobby&&S&&S.phase==='lobby'&&!lobbyMin){$('#lobby').classList.remove('hide');$('#lobbyOpen').classList.add('hide')}chatHidLobby=false}renderPhaseChrome()}
+let chatHidLobby=false;
+{const r=$('#emoRow'),q=$('#emoQuick');EMOS.forEach((e,i)=>{for(const box of [r,q]){if(box===q&&i>4)continue;const b=document.createElement('button');b.type='button';b.textContent=e;b.setAttribute('aria-label','이모티콘 '+e);b.onclick=()=>{audio();sendEmo(i)};box.append(b)}})}
+$('#chatBtn').onclick=()=>{audio();setChat(!chatOpen)};
+$('#chatClose').onclick=()=>setChat(false);
+$('#chatForm').addEventListener('submit',e=>{e.preventDefault();sendChat($('#chatIn').value);$('#chatIn').value=''});
+
 // ===================== coins & celebration =====================
 let wallet=+store('dc.coins')||0;$('#coinN').textContent=wallet;
 function credit(key,n){const seen=store('dc.cr')||[];if(seen.includes(key))return false;seen.push(key);store('dc.cr',seen.slice(-80));wallet+=n;store('dc.coins',wallet);setTimeout(()=>{$('#coinN').textContent=wallet;const c=$('#coins');c.classList.remove('pulse');void c.offsetWidth;c.classList.add('pulse')},1300);return true}
@@ -1001,7 +1055,7 @@ function showResults(){const el=$('#results');el.innerHTML='';const t=currentTop
  const h=document.createElement('h2');h.textContent=`${S.round}라운드 결과 · ${topicName(t)}`;const sub=document.createElement('div');sub.className='sub';sub.textContent='유사도 채점 · 모양 35% · 색 30% · 위치·크기 20% · 꼼꼼함 15%';el.append(h,sub);
  const rows=S.players.map(p=>({p,s:(S.scores[p.p]||{}).s||0,c:(S.scores[p.p]||{}).c||'',k:(S.scores[p.p]||{}).k})).sort((a,b)=>b.s-a.s);const list=document.createElement('div');let rank=0,last=-1;rows.forEach((r,i)=>{if(r.s!==last){rank=i+1;last=r.s}{const el=rowEl(rank,r.p,m[r.p.p]&&m[r.p.p].img,r.s+'점',r.c,r.p.p===Net.me,r.k);if((S.win||[]).includes(r.p.p)){el.classList.add('win');const cb=document.createElement('span');cb.className='coin';cb.textContent='+'+ROUND_COIN+' 코인';el.querySelector('.nm').append(cb)}list.append(el)}});el.append(list);
  const tot=document.createElement('div');tot.id='tot';const tr=S.players.map(p=>[p.n,S.totals[p.p]||0]).sort((a,b)=>b[1]-a[1]);tot.textContent='누적: '+tr.map(([n,v])=>`${n} ${v}`).join(' · ');
- const row=document.createElement('div');row.className='row';const cd=document.createElement('span');cd.id='resCd';cd.className='note';row.append(cd);const close=document.createElement('button');close.className='btn soft';close.textContent='그림 다시 구경하기';close.onclick=()=>el.classList.add('hide');row.append(close);el.append(tot,row);el.classList.remove('hide');
+ const row=document.createElement('div');row.className='row';const cd=document.createElement('span');cd.id='resCd';cd.className='note';row.append(cd);const close=document.createElement('button');close.className='btn soft';close.textContent='그림 다시 구경하기';close.onclick=()=>{el.classList.add('hide');renderPhaseChrome()};row.append(close);el.append(tot,row);el.classList.remove('hide');
  if(rows[0]&&rows[0].p.p===Net.me)SFX.fan();else SFX.chime()}
 function showFinal(){const el=$('#results');el.innerHTML='';const tr=S.players.map(p=>({p,v:S.totals[p.p]||0})).sort((a,b)=>b.v-a.v);
  const h=document.createElement('h2');h.textContent=tr[0]?`최종 우승: ${tr[0].p.n}!`:'시상식';const sub=document.createElement('div');sub.className='sub';sub.textContent=`${S.topics.length}라운드 점수를 모두 더했어요`;el.append(h,sub);
@@ -1027,7 +1081,10 @@ function animAvatar(a,dt,t){const rig=a.obj.userData.rig;a.phase+=dt*(a.moving>.
  a.obj.position.set(a.pos.x,bob+hopY,a.pos.z);a.obj.rotation.y=a.ry;rig.body.rotation.z=Math.sin(a.phase)*.06*a.moving;rig.head.rotation.z=Math.sin(a.phase*.5+1)*.05*(1-a.moving)+Math.sin(a.phase)*.05*a.moving;
  if(rig.tail)rig.tail.rotation.y=Math.sin(t*6+a.phase)*.35;if(rig.wingL){const f=Math.sin(t*(a.moving>.2||a.hop>0?14:3))*.35;rig.wingL.rotation.y=-f;rig.wingR.rotation.y=f}if(rig.earL){rig.earL.rotation.x=Math.sin(t*3)*.08;rig.earR.rotation.x=Math.sin(t*3+1)*.08}
  // name tag with curvature compensation
- tmpV.set(a.pos.x,2.05+hopY,a.pos.z);a.tag.position.copy(tmpV);const vz=tmpV.clone().applyMatrix4(camera.matrixWorldInverse).z;a.tag.position.y-=vz*vz*curveU.value}
+ tmpV.set(a.pos.x,2.05+hopY,a.pos.z);a.tag.position.copy(tmpV);const vz=tmpV.clone().applyMatrix4(camera.matrixWorldInverse).z;a.tag.position.y-=vz*vz*curveU.value;
+ const nowp=performance.now();
+ if(a.emoUntil&&a.emoUntil>nowp){const k=a.emoK;if(k==='👋'){rig.armR.rotation.z=2.5+Math.sin(t*14)*.5}else if(k==='🎉'||k==='👍'||k==='😆'){rig.armL.rotation.z=-2.4;rig.armR.rotation.z=2.4;if(a.hop<=0&&k!=='👍')a.hop=.45}else if(k==='😢'){rig.head.rotation.x=.35}else if(k==='😍'||k==='❤️'){rig.head.rotation.z=Math.sin(t*6)*.18}else if(k==='😮'){rig.head.rotation.x=-.2}}else rig.head.rotation.x=0;
+ if(a.bubble){const age=nowp-a.bubbleT,left=a.bubbleUntil-nowp;if(left<=0){scene.remove(a.bubble);a.bubble.material.map.dispose();a.bubble.material.dispose();a.bubble=null}else{const pop=Math.min(1,age/180);const sc=(a.bubbleEmo?.85:2.3)*(.6+.4*pop);a.bubble.scale.set(sc,sc*a.bubble.material.map.image.height/a.bubble.material.map.image.width,1);a.bubble.material.opacity=Math.min(1,left/500);a.bubble.position.set(a.pos.x,a.tag.position.y+(a.bubbleEmo?.62:.32+a.bubble.scale.y/2),a.pos.z)}}}
 function angLerp(a,b,t){let d=((b-a+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;return a+d*t}
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
  const me=ensureAvatar('me',myCfg,myName);
@@ -1044,7 +1101,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
  if(S&&S.phase==='final'){podium.visible=true;const ranked=[...S.players].sort((a,b)=>(S.totals[b.p]||0)-(S.totals[a.p]||0)).slice(0,3);ranked.forEach((p,i)=>{const key=p.p===Net.me?'me':(p.b?'bot:'+p.p:p.p);const a=avatars.get(key);if(!a)return;a.pos.set(PODS[i][0],0,PZ);a.target.copy(a.pos);a.tr=0;a.ry=angLerp(a.ry,0,.2);a.obj.position.y+=0;a.podY=PODS[i][1]})}
  animAvatar(me,dt,t);me.tag.visible=!dressing;if(me.podY&&S&&S.phase==='final'&&podiumSlot('me'))me.obj.position.y+=me.podY,me.tag.position.y+=me.podY;
  // remote peers
- for(const p of Net.peers){if(p.sameTab||!p.presence||!p.presence.n)continue;const pr=p.presence;const v=Array.isArray(pr.v)?pr.v.map(n=>n|0):[0,0,0,0,0,0];const a=ensureAvatar(p.peer,v,String(pr.n).slice(0,10));
+ for(const p of Net.peers){if(p.sameTab||!p.presence||!p.presence.n)continue;const pr=p.presence;socialFrom(p);const v=Array.isArray(pr.v)?pr.v.map(n=>n|0):[0,0,0,0,0,0];const a=ensureAvatar(p.peer,v,String(pr.n).slice(0,10));
   if(Number.isFinite(pr.x)&&Number.isFinite(pr.z))a.target.set(clamp(pr.x,-14,14),0,clamp(pr.z,-14,14));if(Number.isFinite(pr.r))a.tr=pr.r;if(pr.h&&a.hop<=0&&!a.hopLatch){a.hop=.45;a.hopLatch=1}if(!pr.h)a.hopLatch=0;
   const pod=S&&S.phase==='final'&&podiumSlot(p.peer);if(!pod){const d=a.target.distanceTo(a.pos);a.pos.lerp(a.target,1-Math.exp(-dt*8));a.moving=lerp(a.moving,d>.05||pr.m?1:0,1-Math.exp(-dt*8))}a.ry=angLerp(a.ry,a.tr,1-Math.exp(-dt*10));animAvatar(a,dt,t);if(pod){a.obj.position.y+=a.podY||0;a.tag.position.y+=a.podY||0}}
  // bots
@@ -1082,7 +1139,7 @@ const P2P={peer:null,hub:false,code:null,conns:new Map(),hubConn:null,pres:new M
 setInterval(()=>{if(Net.mode!=='p2p')return;const now=Date.now();if(P2P.hub){bcast({t:'hb'});for(const [id,c] of P2P.conns){if(now-(P2P.seen.get(id)||now)>10000){P2P.conns.delete(id);P2P.pres.delete(id);P2P.seen.delete(id);P2P.dirty=true;try{c.close()}catch(e){}}}}else{p2pSend({t:'hb'});if(P2P.lastHub&&now-P2P.lastHub>10000){toast('방장과 연결이 끊겼어요. 혼자 연습 모드로 돌아가요.',3500);leaveRoom()}}},2000);
 const PFX='forest-drawing-v1-';const CODE_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function peerOpts(){const q=new URLSearchParams(location.search);const h=q.get('peerhost');if(!h)return{debug:0};const [host,port]=h.split(':');return{host,port:+port||9000,path:'/',secure:false,debug:0}}
-function sanitizePres(p){const o={};if(typeof p.n==='string')o.n=p.n.slice(0,10);if(Array.isArray(p.v))o.v=p.v.slice(0,7).map(n=>n|0);for(const k of ['x','z','r','t'])if(Number.isFinite(p[k]))o[k]=+p[k];o.m=p.m?1:0;o.h=p.h?1:0;o.st=p.st==='game'?'game':'lobby';return o}
+function sanitizePres(p){const o={};if(typeof p.n==='string')o.n=p.n.slice(0,10);if(Array.isArray(p.v))o.v=p.v.slice(0,7).map(n=>n|0);for(const k of ['x','z','r','t'])if(Number.isFinite(p[k]))o[k]=+p[k];o.m=p.m?1:0;o.h=p.h?1:0;o.st=p.st==='game'?'game':'lobby';if(Array.isArray(p.cm))o.cm=p.cm.slice(-3).filter(c=>c&&typeof c.i==='string'&&typeof c.x==='string').map(c=>({i:c.i.slice(0,12),x:c.x.slice(0,60),t:+c.t||0}));if(p.em&&typeof p.em.i==='string')o.em={i:p.em.i.slice(0,12),k:p.em.k|0};return o}
 function p2pSend(m){try{if(P2P.hubConn&&P2P.hubConn.open)P2P.hubConn.send(m)}catch(e){}}
 function bcast(m){for(const c of P2P.conns.values())try{if(c.open)c.send(m)}catch(e){}}
 function setPeersFrom(list){Net.peers=list.map(x=>({peer:x.peer,by:null,isMe:x.peer===Net.me,sameTab:x.peer===Net.me,kind:'viewer',guest:false,presence:x.p||{}}));onPeers()}
@@ -1130,7 +1187,7 @@ $('#lobby').classList.remove('hide');
 requestAnimationFrame(t=>{last=t;frame(t)});
 setTimeout(()=>$('#loading').remove(),400);
 {const m=location.hash.match(/^#([A-Za-z0-9]{4})$/);if(m)setTimeout(()=>joinRoom(m[1]),600)}
-window.__dc={P2P,joinRoom,createRoom,leaveRoom,PICS,CATS,pickTopics,setWallet(n){wallet=n;store('dc.coins',n);$('#coinN').textContent=n},celebrate,get wallet(){return wallet},get S(){return S},Net,subs,similarity,botDraw,getRef,TOPICS,setState,submitMine,paper};
+window.__dc={avatars,sendChat,sendEmo,P2P,joinRoom,createRoom,leaveRoom,PICS,CATS,pickTopics,setWallet(n){wallet=n;store('dc.coins',n);$('#coinN').textContent=n},celebrate,get wallet(){return wallet},get S(){return S},Net,subs,similarity,botDraw,getRef,TOPICS,setState,submitMine,paper};
 }
 </script>
 </body>
