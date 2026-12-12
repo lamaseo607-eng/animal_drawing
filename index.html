@@ -21,6 +21,9 @@ button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* 메이플스토리 서체: (주)넥슨코리아 무료 서체 */
+@font-face{font-family:'MapleBold';src:url(https://cdn.jsdelivr.net/npm/@kfonts/nexon-maplestory-otf@0.2.0/Maplestory_OTF_Bold.woff2) format('woff2'),url(https://cdn.jsdelivr.net/npm/@kfonts/nexon-maplestory-otf@0.2.0/Maplestory_OTF_Bold.woff) format('woff');font-display:swap}
+#loading b,#lobby h1,#show h2,#results h2,#viewer h3,#dInfo b,#timer,#phase,#winPop b,#roomOn .code b,.rk>b,.rk .sc,#startBtn,#near b,#coins b{font-family:MapleBold,Jua,sans-serif;letter-spacing:-.01em}
 </style>
 </head>
 <body>
@@ -656,11 +659,11 @@ const clouds=[];{for(let i=0;i<9;i++){const g=new THREE.Group();const n=3+(rng()
 
 // canvas text texture
 function texFrom(c){const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
-function pillCanvas(text,w=512,h=128,bg='#fffaf0',fg='#5b4128',fs=60){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle=bg;x.beginPath();x.roundRect(4,4,w-8,h-8,h/2-4);x.fill();x.lineWidth=6;x.strokeStyle='#e2cda3';x.stroke();x.fillStyle=fg;x.font=`${fs}px Jua, sans-serif`;x.textAlign='center';x.textBaseline='middle';let t=String(text);while(x.measureText(t).width>w-40&&t.length>1)t=t.slice(0,-1);x.fillText(t,w/2,h/2+4);return c}
+function pillCanvas(text,w=512,h=128,bg='#fffaf0',fg='#5b4128',fs=60,ff='Jua'){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle=bg;x.beginPath();x.roundRect(4,4,w-8,h-8,h/2-4);x.fill();x.lineWidth=6;x.strokeStyle='#e2cda3';x.stroke();x.fillStyle=fg;x.font=`${fs}px ${ff}, Jua, sans-serif`;x.textAlign='center';x.textBaseline='middle';let t=String(text);while(x.measureText(t).width>w-40&&t.length>1)t=t.slice(0,-1);x.fillText(t,w/2,h/2+4);return c}
 
 // arch + banner
 {const g=new THREE.Group();g.position.set(0,0,-13.4);for(const s of [-1,1]){const p=new THREE.Mesh(G.cyl,mat('#c98b55'));p.scale.set(.22,4.4,.22);p.position.set(s*3.6,2.2,0);p.castShadow=true;g.add(p);const k=new THREE.Mesh(G.sph,mat('#ffd35c'));k.scale.setScalar(.34);k.position.set(s*3.6,4.5,0);g.add(k)}
- const bc=pillCanvas('숲속 동물 그림대회',1024,200,'#fffaf0','#5b4128',110);const bm=bend(new THREE.MeshBasicMaterial({map:texFrom(bc),transparent:true}));const b=new THREE.Mesh(new THREE.PlaneGeometry(7,1.37),bm);b.position.set(0,3.75,.05);g.add(b);
+ const bc=pillCanvas('숲속 동물 그림대회',1024,200,'#fffaf0','#5b4128',104,'MapleBold');const archTex=texFrom(bc);const bm=bend(new THREE.MeshBasicMaterial({map:archTex,transparent:true}));document.fonts.load('104px MapleBold').then(()=>{const n=pillCanvas('숲속 동물 그림대회',1024,200,'#fffaf0','#5b4128',104,'MapleBold');const x=bc.getContext('2d');x.clearRect(0,0,1024,200);x.drawImage(n,0,0);archTex.needsUpdate=true}).catch(()=>{});const b=new THREE.Mesh(new THREE.PlaneGeometry(7,1.37),bm);b.position.set(0,3.75,.05);g.add(b);
  const back=new THREE.Mesh(G.box,mat('#c98b55'));back.scale.set(7.3,1.5,.12);back.position.set(0,3.75,-.05);back.castShadow=true;g.add(back);scene.add(g)}
 // bunting poles
 {const poles=[];const flags=[];const N=10;const pts=[];for(let i=0;i<N;i++){const a=Math.PI+i/(N-1)*Math.PI;pts.push([Math.cos(a)*11.6,Math.sin(a)*11.6])}
@@ -676,7 +679,7 @@ const refBoard=new THREE.Group();refBoard.position.set(0,0,-3.3);
 {for(const s of [-1,1]){const l=new THREE.Mesh(G.box,mat('#b9814d'));l.scale.set(.14,2.6,.14);l.position.set(s*1.05,1.3,0);l.castShadow=true;refBoard.add(l)}
  const fr=new THREE.Mesh(G.box,mat('#c98b55'));fr.scale.set(2.35,2.35,.12);fr.position.set(0,2.05,-.02);fr.castShadow=true;refBoard.add(fr);
  const pic=new THREE.Mesh(new THREE.PlaneGeometry(2.05,2.05),bend(new THREE.MeshBasicMaterial({map:refTex})));pic.position.set(0,2.05,.05);refBoard.add(pic);
- const tag=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.35),bend(new THREE.MeshBasicMaterial({map:texFrom(pillCanvas('원본 그림',512,128,'#ffd35c')),transparent:true})));tag.position.set(0,3.42,.06);refBoard.add(tag);
+ const tag=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.35),bend(new THREE.MeshBasicMaterial({map:texFrom(pillCanvas('원본 그림',512,128,'#ffd35c','#5b4128',60,'MapleBold')),transparent:true})));tag.position.set(0,3.42,.06);refBoard.add(tag);
  refBoard.rotation.x=-.08;scene.add(refBoard)}
 function drawRefBoard(c){const x=refTexCanvas.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,512,512);if(c)x.drawImage(c,0,0);else{x.fillStyle='#e7d7b5';x.font='64px Jua';x.textAlign='center';x.textBaseline='middle';x.fillText('?',256,256)}refTex.needsUpdate=true}
 drawRefBoard(null);
@@ -1061,22 +1064,22 @@ function rankOf(list,id,key){const sorted=[...list].sort((a,b)=>key(b)-key(a));l
 function cardBase(){const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');x.fillStyle='#f8efd9';x.fillRect(0,0,1080,1350);x.fillStyle='#efe2c2';for(let y=20;y<1350;y+=44)for(let X=(y/44%2)*22+20;X<1080;X+=44){x.beginPath();x.arc(X,y,3,0,7);x.fill()}
  x.fillStyle='#7cc576';x.fillRect(0,0,1080,150);x.fillStyle='#6ab563';for(let i=0;i<9;i++){x.beginPath();x.moveTo(i*130,150);x.lineTo(i*130+65,190);x.lineTo(i*130+130,150);x.fill()}
  const fc=['#ff8fb1','#ffd93b','#4fc3f7','#9ccc65','#c9a7ff','#ff9f43'];for(let i=0;i<16;i++){x.fillStyle=fc[i%6];x.beginPath();x.moveTo(i*70,150);x.lineTo(i*70+60,150);x.lineTo(i*70+30,200);x.fill()}
- x.fillStyle='#fffaf0';x.font='68px Jua, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('숲속 동물 그림대회',540,78);return{c,x}}
+ x.fillStyle='#fffaf0';x.font='66px MapleBold, Jua, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('숲속 동물 그림대회',540,80);return{c,x}}
 function rr2(x,X,Y,w,h,r,fill,stroke){x.beginPath();x.roundRect(X,Y,w,h,r);if(fill){x.fillStyle=fill;x.fill()}if(stroke){x.lineWidth=6;x.strokeStyle=stroke;x.stroke()}}
 function wrapText(x,t,X,Y,maxW,lh,maxLines=3){let line='',n=0;for(const ch of String(t)){if(x.measureText(line+ch).width>maxW){x.fillText(line,X,Y+n*lh);line=ch;if(++n>=maxLines-1&&x.measureText(t).width>maxW*maxLines){}}else line+=ch;if(n>=maxLines)return}if(line&&n<maxLines)x.fillText(line,X,Y+n*lh)}
-function medal(x,cx,cy,rank){const col=rank===1?['#ffd84a','#e0a523']:rank===2?['#e6edf3','#a9b4bf']:rank===3?['#f3b47a','#c97b3c']:['#fffaf0','#e2cda3'];x.fillStyle=col[1];x.beginPath();x.arc(cx,cy+8,118,0,7);x.fill();x.fillStyle=col[0];x.beginPath();x.arc(cx,cy,118,0,7);x.fill();x.fillStyle='#5b4128';x.textAlign='center';x.textBaseline='middle';x.font='96px Jua, sans-serif';x.fillText(rank+'등',cx,cy-6);x.font='30px Jua, sans-serif';x.fillText(rank===1?'우승!':rank<=3?'입상!':'참가',cx,cy+62)}
-async function bragRound(){await document.fonts.load('40px Jua').catch(()=>{});const {c,x}=cardBase();const t=currentTopic();const key=subKey();const mine=(subs[key]||{})[Net.me];const sc=(S.scores||{})[Net.me]||{s:0,k:{}};
+function medal(x,cx,cy,rank){const col=rank===1?['#ffd84a','#e0a523']:rank===2?['#e6edf3','#a9b4bf']:rank===3?['#f3b47a','#c97b3c']:['#fffaf0','#e2cda3'];x.fillStyle=col[1];x.beginPath();x.arc(cx,cy+8,118,0,7);x.fill();x.fillStyle=col[0];x.beginPath();x.arc(cx,cy,118,0,7);x.fill();x.fillStyle='#5b4128';x.textAlign='center';x.textBaseline='middle';x.font='90px MapleBold, Jua, sans-serif';x.fillText(rank+'등',cx,cy-6);x.font='30px MapleBold, Jua, sans-serif';x.fillText(rank===1?'우승!':rank<=3?'입상!':'참가',cx,cy+62)}
+async function bragRound(){await Promise.all([document.fonts.load('40px Jua'),document.fonts.load('40px MapleBold')]).catch(()=>{});const {c,x}=cardBase();const t=currentTopic();const key=subKey();const mine=(subs[key]||{})[Net.me];const sc=(S.scores||{})[Net.me]||{s:0,k:{}};
  const rank=rankOf(S.players,Net.me,p=>(S.scores[p.p]||{}).s||0);const cat=(CATS.find(k=>k[0]===(TOPIC_BY[t.k]||{}).cat)||['',''])[1];
  x.fillStyle='#8a6a48';x.font='38px Jua, sans-serif';x.textAlign='center';x.fillText(`${S.round}라운드 · ${cat?cat+' · ':''}${topicName(t)}`,540,250);
  rr2(x,90,300,620,620,36,'#fff','#e2cda3');if(mine){const im=await loadImg(mine.img);x.save();x.beginPath();x.roundRect(102,312,596,596,28);x.clip();x.drawImage(im,102,312,596,596);x.restore()}
  const ref=await getRef(t);rr2(x,740,620,260,300,28,'#fff','#e2cda3');x.drawImage(ref,755,635,230,230);x.fillStyle='#8a6a48';x.font='28px Jua, sans-serif';x.fillText('원본',870,895);
  medal(x,870,440,rank);
- x.fillStyle='#5b4128';x.textAlign='left';x.font='120px Jua, sans-serif';x.fillText(sc.s+'점',90,1035);x.font='34px Jua, sans-serif';x.fillStyle='#8a6a48';x.fillText(`${S.players.length}명 중 ${rank}등`,420,1040);
+ x.fillStyle='#5b4128';x.textAlign='left';x.font='112px MapleBold, Jua, sans-serif';x.fillText(sc.s+'점',90,1035);x.font='34px Jua, sans-serif';x.fillStyle='#8a6a48';x.fillText(`${S.players.length}명 중 ${rank}등`,420,1040);
  CRIT.forEach(([id,l],i)=>{const v=clamp(+(sc.k||{})[id]||0,0,100);const X=90+(i%2)*470,Y=1110+Math.floor(i/2)*58;x.fillStyle='#8a6a48';x.font='30px Jua, sans-serif';x.fillText(l,X,Y);rr2(x,X+110,Y-14,280,22,11,'#efe2c2');rr2(x,X+110,Y-14,Math.max(22,280*v/100),22,11,'#7cc576');x.fillStyle='#5b4128';x.fillText(String(v),X+400,Y)});
  x.fillStyle='#5b4128';x.font='32px Jua, sans-serif';x.textAlign='center';wrapText(x,'부엉이 박사: '+(sc.c||''),540,1250,900,40,2);
  x.fillStyle='#8a6a48';x.font='28px Jua, sans-serif';const coin=(S.win||[]).includes(Net.me)?`  ·  코인 +${ROUND_COIN}`:'';x.fillText(`${myName} (${(SPECIES[myCfg[0]]||SPECIES[0]).n})  ·  ${new Date().toLocaleDateString('ko-KR')}${coin}`,540,1320);return c}
-async function bragFinal(){await document.fonts.load('40px Jua').catch(()=>{});const {c,x}=cardBase();const rank=rankOf(S.players,Net.me,p=>(S.totals||{})[p.p]||0);const total=(S.totals||{})[Net.me]||0;
- medal(x,540,370,rank);x.fillStyle='#5b4128';x.textAlign='center';x.font='64px Jua, sans-serif';x.fillText(`${myName} · 총 ${total}점`,540,560);x.fillStyle='#8a6a48';x.font='34px Jua, sans-serif';x.fillText(`${S.players.length}명 중 ${rank}등 · ${S.topics.length}라운드`,540,615);
+async function bragFinal(){await Promise.all([document.fonts.load('40px Jua'),document.fonts.load('40px MapleBold')]).catch(()=>{});const {c,x}=cardBase();const rank=rankOf(S.players,Net.me,p=>(S.totals||{})[p.p]||0);const total=(S.totals||{})[Net.me]||0;
+ medal(x,540,370,rank);x.fillStyle='#5b4128';x.textAlign='center';x.font='60px MapleBold, Jua, sans-serif';x.fillText(`${myName} · 총 ${total}점`,540,560);x.fillStyle='#8a6a48';x.font='34px Jua, sans-serif';x.fillText(`${S.players.length}명 중 ${rank}등 · ${S.topics.length}라운드`,540,615);
  const n=S.topics.length,cols=n<=2?n:n===4?2:3,size=n<=2?420:300,gap=30;const rows=Math.ceil(n/cols);const W=cols*size+(cols-1)*gap;let y0=680;
  for(let i=0;i<n;i++){const col=i%cols,row=Math.floor(i/cols);const X=(1080-W)/2+col*(size+gap),Y=y0+row*(size+70);rr2(x,X,Y,size,size,24,'#fff','#e2cda3');const m=(subs[`${S.gid}_${i+1}`]||{})[Net.me];if(m){try{const im=await loadImg(m.img);x.save();x.beginPath();x.roundRect(X+8,Y+8,size-16,size-16,18);x.clip();x.drawImage(im,X+8,Y+8,size-16,size-16);x.restore()}catch(e){}}x.fillStyle='#8a6a48';x.font='26px Jua, sans-serif';x.fillText(`${i+1}R · ${topicName(S.topics[i])}`,X+size/2,Y+size+34)}
  x.fillStyle='#8a6a48';x.font='28px Jua, sans-serif';const coins=(S.coins||{})[Net.me]||0;x.fillText(`${new Date().toLocaleDateString('ko-KR')}${coins?`  ·  이번 대회 코인 ${coins}개`:''}`,540,1320);return c}
